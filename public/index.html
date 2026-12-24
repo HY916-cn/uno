@@ -149,9 +149,9 @@
         /* 换手玩家列表：悬浮不放大以免溢出触发横向滚动 */
         #swap-target-list button:hover { transform: none; }
         #swap-target-list button:active { transform: scale(0.97); }
-        /* 游戏版本分段选择器（支持多个版本换行） */
-        .version-selector { display: flex; flex-wrap: wrap; gap: 8px; }
-        .version-btn { flex: 1 1 28%; min-width: 76px; padding: 9px 4px; font-size: 13px; }
+        /* 版本三选一分段选择器 */
+        .version-selector { display: flex; gap: 8px; }
+        .version-btn { flex: 1; padding: 9px 4px; font-size: 13px; }
         .form-group { display: flex; flex-direction: column; gap: 8px; }
         .form-row { display: flex; justify-content: space-between; align-items: center; }
         .number-picker { display: flex; align-items: center; gap: 10px; }
@@ -407,8 +407,8 @@
         #rules-modal .modal-content { width: 480px; max-width: 90vw; }
         .rules-body { overflow-y: auto; max-height: 55vh; padding-right: 8px; display: flex; flex-direction: column; gap: 18px; text-align: left; }
         /* 游戏说明标签页 */
-        .rules-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; }
-        .rules-tab { flex: 1 1 28%; min-width: 70px; padding: 8px 4px; font-size: 13px; border-radius: 10px; }
+        .rules-tabs { display: flex; gap: 6px; padding: 8px 0; }
+        .rules-tab { flex: 1; padding: 8px 4px; font-size: 13px; border-radius: 10px; }
         .rules-tab.active { background: var(--red); border-color: var(--red); font-weight: bold; }
         .rules-panel { display: none; flex-direction: column; gap: 18px; }
         .rules-panel.active { display: flex; }
@@ -679,9 +679,6 @@
                     <button type="button" id="ver-classic" class="version-btn primary" onclick="setGameVersion('classic')">原版</button>
                     <button type="button" id="ver-flip" class="version-btn" onclick="setGameVersion('flip')">翻转版</button>
                     <button type="button" id="ver-nomercy" class="version-btn" onclick="setGameVersion('nomercy')">毫不留情</button>
-                    <button type="button" id="ver-attack" class="version-btn" onclick="setGameVersion('attack')">攻击版</button>
-                    <button type="button" id="ver-flex" class="version-btn" onclick="setGameVersion('flex')">灵活版</button>
-                    <button type="button" id="ver-expansion" class="version-btn" onclick="setGameVersion('expansion')">扩展包</button>
                 </div>
                 <div id="version-hint" style="font-size:11px; color:rgba(255,255,255,0.55); margin-top:6px; line-height:1.4; min-height:32px;">经典 UNO：跳过 / 反转 / +2 / +4 / 万能牌。</div>
             </div>
@@ -765,9 +762,6 @@
                 <button type="button" class="rules-tab active" id="rtab-classic" onclick="switchRulesTab('classic')">原版</button>
                 <button type="button" class="rules-tab" id="rtab-flip" onclick="switchRulesTab('flip')">翻转版</button>
                 <button type="button" class="rules-tab" id="rtab-nomercy" onclick="switchRulesTab('nomercy')">毫不留情</button>
-                <button type="button" class="rules-tab" id="rtab-attack" onclick="switchRulesTab('attack')">攻击版</button>
-                <button type="button" class="rules-tab" id="rtab-flex" onclick="switchRulesTab('flex')">灵活版</button>
-                <button type="button" class="rules-tab" id="rtab-expansion" onclick="switchRulesTab('expansion')">扩展包</button>
             </div>
             <div class="rules-body">
 
@@ -852,49 +846,6 @@
                     </div>
                 </div>
 
-                <!-- 攻击版 -->
-                <div class="rules-panel" id="rpanel-attack">
-                    <div>
-                        <div class="rules-section-title">核心玩法</div>
-                        <div class="rules-text">
-                            经典 UNO 规则 + <b>连发牌</b>：连发牌（彩色）打出后，下家随机摸 <b>1–5 张</b>并跳过回合；<b>万能连发</b>可指定颜色，让下家随机摸 <b>2–6 张</b>并跳过回合。
-                        </div>
-                        <div id="rules-cats-attack"></div>
-                    </div>
-                </div>
-
-                <!-- 灵活版 -->
-                <div class="rules-panel" id="rpanel-flex">
-                    <div>
-                        <div class="rules-section-title">核心玩法</div>
-                        <div class="rules-text">
-                            经典 UNO 规则 + <b>灵活变色牌</b>：打出后指定颜色，并可把手里<b>任意一张非万能牌永久改成该颜色</b>（不想改可以直接跳过），让手牌更灵活好出。
-                        </div>
-                        <div id="rules-cats-flex"></div>
-                    </div>
-                </div>
-
-                <!-- 扩展包 -->
-                <div class="rules-panel" id="rpanel-expansion">
-                    <div>
-                        <div class="rules-section-title">核心玩法</div>
-                        <div class="rules-text">
-                            四种改版牌同场混战：<b>连发</b>（Attack 版）、<b>灵活变色</b>（Flex 版）、<b>诈唬</b>（Liar's 版）、<b>泡泡</b>（Pop 版）。出牌规则同经典，率先出完手牌获胜。
-                        </div>
-                        <div id="rules-cats-expansion"></div>
-                    </div>
-                    <div>
-                        <div class="rules-section-title">改版牌效果</div>
-                        <div class="rules-text">
-                            <b>连发</b>：下家随机摸 1–5 张并跳过回合。<br>
-                            <b>万能连发</b>：指定颜色，下家随机摸 2–6 张并跳过回合。<br>
-                            <b>灵活变色</b>：指定颜色后，可把手里一张非万能牌永久改成该颜色。<br>
-                            <b>诈唬</b>：指定颜色，所有手里<b>没有该颜色</b>的对手各罚摸 2 张。<br>
-                            <b>泡泡</b>：所有其他玩家各摸 1 张。
-                        </div>
-                    </div>
-                </div>
-
                 <div>
                     <div class="rules-section-title">冠军争夺战（QTE）</div>
                     <div class="rules-text">
@@ -944,15 +895,6 @@
         </div>
     </div>
 
-    <div id="flex-modal" class="modal-overlay">
-        <div class="modal-content glass" style="width: 340px;">
-            <div class="modal-header">灵活变色</div>
-            <div id="flex-hint" style="font-size:12px; color:rgba(255,255,255,0.65); text-align:center; line-height:1.5;">选择一张手牌，把它永久变成当前颜色</div>
-            <div id="flex-card-list" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-height:240px; overflow-y:auto; padding:4px;"></div>
-            <button type="button" onclick="skipFlexRecolor()">不改变颜色</button>
-        </div>
-    </div>
-
     <div id="room-mgmt-modal" class="modal-overlay" onclick="if(event.target === this) hideModal('room-mgmt-modal')">
         <div class="modal-content glass">
             <div class="modal-header">房间管理</div>
@@ -962,9 +904,6 @@
                     <button type="button" id="mgmt-ver-classic" class="version-btn" onclick="setMgmtVersion('classic')">原版</button>
                     <button type="button" id="mgmt-ver-flip" class="version-btn" onclick="setMgmtVersion('flip')">翻转版</button>
                     <button type="button" id="mgmt-ver-nomercy" class="version-btn" onclick="setMgmtVersion('nomercy')">毫不留情</button>
-                    <button type="button" id="mgmt-ver-attack" class="version-btn" onclick="setMgmtVersion('attack')">攻击版</button>
-                    <button type="button" id="mgmt-ver-flex" class="version-btn" onclick="setMgmtVersion('flex')">灵活版</button>
-                    <button type="button" id="mgmt-ver-expansion" class="version-btn" onclick="setMgmtVersion('expansion')">扩展包</button>
                 </div>
                 <div id="mgmt-version-hint" class="mgmt-hint"></div>
             </div>
@@ -1070,11 +1009,7 @@
             // 全员跳过：媒体"快进/跳过"符号（双三角 + 竖条）
             'skip-all': `<svg class="card-icon" viewBox="0 0 100 100" fill="currentColor"><path d="M12 22 L48 50 L12 78 Z"/><path d="M47 22 L83 50 L47 78 Z"/><rect x="85" y="22" width="10" height="56" rx="3"/></svg>`,
             // 清色：一张牌 + 上方向上箭头（把这组牌清出去）
-            'discard-all': `<svg class="card-icon" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="33" y="44" width="34" height="46" rx="5" stroke-width="6"/><path d="M50 40 L50 10 M35 25 L50 8 L65 25" stroke-width="8"/></svg>`,
-            // 连发（攻击版）：闪电
-            'attack': `<svg class="card-icon" viewBox="0 0 100 100"><path d="M58 6 L24 54 H46 L40 94 L78 42 H55 Z" fill="currentColor"/></svg>`,
-            // 泡泡（Pop 版）：三个气泡
-            'pop': `<svg class="card-icon" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="8"><circle cx="36" cy="62" r="20"/><circle cx="68" cy="38" r="14"/><circle cx="75" cy="72" r="8"/></svg>`
+            'discard-all': `<svg class="card-icon" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="33" y="44" width="34" height="46" rx="5" stroke-width="6"/><path d="M50 40 L50 10 M35 25 L50 8 L65 25" stroke-width="8"/></svg>`
         };
 
         // 彩色加牌类，用标准 "+N" 数字（与原版 +2/+4 一致）
@@ -1090,13 +1025,7 @@
             'wild-roulette': DECK_DRAW,
             'wild-drawcolor': DECK_DRAW,
             // 万能反转+4：大号原版反转箭头（环绕）与特殊牌 "+4" 重叠
-            'wild-rev4': `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M11 46 A40 40 0 0 1 64 11" stroke="#1a1a1a" stroke-width="15"/><path d="M64 11 L50 7 M64 11 L68 25" stroke="#1a1a1a" stroke-width="15"/><path d="M89 54 A40 40 0 0 1 36 89" stroke="#1a1a1a" stroke-width="15"/><path d="M36 89 L50 93 M36 89 L32 75" stroke="#1a1a1a" stroke-width="15"/><path d="M11 46 A40 40 0 0 1 64 11" stroke="#fff" stroke-width="8"/><path d="M64 11 L50 7 M64 11 L68 25" stroke="#fff" stroke-width="8"/><path d="M89 54 A40 40 0 0 1 36 89" stroke="#fff" stroke-width="8"/><path d="M36 89 L50 93 M36 89 L32 75" stroke="#fff" stroke-width="8"/></g><text x="50" y="50" dy=".35em" font-size="40" font-family="Arial Black, Impact, sans-serif" font-weight="bold" text-anchor="middle" fill="none" stroke="#1a1a1a" stroke-width="9" stroke-linejoin="round">+4</text><text x="50" y="50" dy=".35em" font-size="40" font-family="Arial Black, Impact, sans-serif" font-weight="bold" text-anchor="middle" fill="#fff">+4</text>`,
-            // 万能连发（攻击版）：闪电
-            'wild-attack': `<path d="M58 6 L24 54 H46 L40 94 L78 42 H55 Z" fill="#1a1a1a" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>`,
-            // 灵活变色（Flex 版）：双向换色箭头
-            'wild-flex': `<g fill="none" stroke="#1a1a1a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M22 38 H72 M72 38 L58 24 M72 38 L58 52"/><path d="M78 62 H28 M28 62 L42 48 M28 62 L42 76"/></g>`,
-            // 诈唬（Liar's 版）：问号
-            'wild-bluff': `<text x="50" y="74" font-size="68" font-family="Arial Black, Impact, sans-serif" font-weight="900" text-anchor="middle" fill="#1a1a1a" stroke="#fff" stroke-width="5">?</text>`
+            'wild-rev4': `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M11 46 A40 40 0 0 1 64 11" stroke="#1a1a1a" stroke-width="15"/><path d="M64 11 L50 7 M64 11 L68 25" stroke="#1a1a1a" stroke-width="15"/><path d="M89 54 A40 40 0 0 1 36 89" stroke="#1a1a1a" stroke-width="15"/><path d="M36 89 L50 93 M36 89 L32 75" stroke="#1a1a1a" stroke-width="15"/><path d="M11 46 A40 40 0 0 1 64 11" stroke="#fff" stroke-width="8"/><path d="M64 11 L50 7 M64 11 L68 25" stroke="#fff" stroke-width="8"/><path d="M89 54 A40 40 0 0 1 36 89" stroke="#fff" stroke-width="8"/><path d="M36 89 L50 93 M36 89 L32 75" stroke="#fff" stroke-width="8"/></g><text x="50" y="50" dy=".35em" font-size="40" font-family="Arial Black, Impact, sans-serif" font-weight="bold" text-anchor="middle" fill="none" stroke="#1a1a1a" stroke-width="9" stroke-linejoin="round">+4</text><text x="50" y="50" dy=".35em" font-size="40" font-family="Arial Black, Impact, sans-serif" font-weight="bold" text-anchor="middle" fill="#fff">+4</text>`
         };
 
         function plusTextSVG(txt) {
@@ -1149,8 +1078,7 @@
             'skip': '跳过', 'reverse': '反转', '+2': '加二', '+4': '加四', 'wild': '万能牌',
             'draw-one': '抽一', 'draw-five': '抽五', 'skip-all': '全员跳过', 'discard-all': '清色', 'flip': '翻转',
             'wild+2': '万能加二', 'wild-drawcolor': '万能选色抽牌',
-            'wild-rev4': '万能反转加四', 'wild+6': '万能加六', 'wild+10': '万能加十', 'wild-roulette': '万能选色抽牌',
-            'attack': '连发', 'wild-attack': '万能连发', 'wild-flex': '灵活变色', 'wild-bluff': '诈唬', 'pop': '泡泡'
+            'wild-rev4': '万能反转加四', 'wild+6': '万能加六', 'wild+10': '万能加十', 'wild-roulette': '万能选色抽牌'
         };
         function cardDisplayName(c) {
             if (/^[0-9]$/.test(c.type)) return '数字 ' + c.type;
@@ -1176,23 +1104,6 @@
                 { title: '数字牌', note: '四色 0-9（打 0 全体传手、打 7 换手）', cards: [{ color: 'red', type: '0' }, { color: 'blue', type: '7' }, { color: 'green', type: '3' }, { color: 'yellow', type: '9' }] },
                 { title: '行动牌', cards: [{ color: 'yellow', type: 'skip' }, { color: 'green', type: 'reverse' }, { color: 'red', type: '+2' }, { color: 'blue', type: '+4' }, { color: 'green', type: 'discard-all' }, { color: 'yellow', type: 'skip-all' }] },
                 { title: '万能牌', cards: [{ color: 'black', type: 'wild-rev4' }, { color: 'black', type: 'wild+6' }, { color: 'black', type: 'wild+10' }, { color: 'black', type: 'wild-roulette' }] }
-            ],
-            attack: [
-                { title: '数字牌', note: '四色 0-9', cards: [{ color: 'red', type: '3' }, { color: 'yellow', type: '5' }, { color: 'blue', type: '7' }, { color: 'green', type: '9' }] },
-                { title: '经典行动牌', cards: [{ color: 'red', type: 'skip' }, { color: 'blue', type: 'reverse' }, { color: 'green', type: '+2' }, { color: 'yellow', type: '+2' }] },
-                { title: '连发牌', note: '下家随机摸 1-5 张并跳过', cards: [{ color: 'red', type: 'attack' }, { color: 'blue', type: 'attack' }, { color: 'green', type: 'attack' }, { color: 'yellow', type: 'attack' }] },
-                { title: '万能牌', cards: [{ color: 'black', type: 'wild' }, { color: 'black', type: '+4' }, { color: 'black', type: 'wild-attack' }] }
-            ],
-            flex: [
-                { title: '数字牌', note: '四色 0-9', cards: [{ color: 'red', type: '3' }, { color: 'yellow', type: '5' }, { color: 'blue', type: '7' }, { color: 'green', type: '9' }] },
-                { title: '经典行动牌', cards: [{ color: 'red', type: 'skip' }, { color: 'blue', type: 'reverse' }, { color: 'green', type: '+2' }, { color: 'yellow', type: '+2' }] },
-                { title: '灵活变色牌', note: '选色后可改一张手牌颜色', cards: [{ color: 'black', type: 'wild-flex' }, { color: 'black', type: 'wild' }, { color: 'black', type: '+4' }] }
-            ],
-            expansion: [
-                { title: '数字牌', note: '四色 0-9', cards: [{ color: 'red', type: '3' }, { color: 'yellow', type: '5' }, { color: 'blue', type: '7' }, { color: 'green', type: '9' }] },
-                { title: '经典行动牌', cards: [{ color: 'red', type: 'skip' }, { color: 'blue', type: 'reverse' }, { color: 'green', type: '+2' }, { color: 'yellow', type: '+2' }] },
-                { title: '改版行动牌', cards: [{ color: 'red', type: 'attack' }, { color: 'blue', type: 'attack' }, { color: 'green', type: 'pop' }, { color: 'yellow', type: 'pop' }] },
-                { title: '万能牌', cards: [{ color: 'black', type: 'wild' }, { color: 'black', type: '+4' }, { color: 'black', type: 'wild-attack' }, { color: 'black', type: 'wild-flex' }, { color: 'black', type: 'wild-bluff' }] }
             ]
         };
         function renderRuleCategories(containerId, cats) {
@@ -1205,7 +1116,7 @@
         }
 
         function switchRulesTab(v) {
-            ['classic', 'flip', 'nomercy', 'attack', 'flex', 'expansion'].forEach(x => {
+            ['classic', 'flip', 'nomercy'].forEach(x => {
                 $('rtab-' + x).classList.toggle('active', x === v);
                 $('rpanel-' + x).classList.toggle('active', x === v);
             });
@@ -1215,9 +1126,6 @@
             renderRuleCategories('rules-cats-classic', RULE_CATEGORIES.classic);
             renderRuleCategories('rules-cats-flip', RULE_CATEGORIES.flip);
             renderRuleCategories('rules-cats-nomercy', RULE_CATEGORIES.nomercy);
-            renderRuleCategories('rules-cats-attack', RULE_CATEGORIES.attack);
-            renderRuleCategories('rules-cats-flex', RULE_CATEGORIES.flex);
-            renderRuleCategories('rules-cats-expansion', RULE_CATEGORIES.expansion);
             const initTab = (currentRoom && currentRoom.version) ? currentRoom.version : (selectedGameVersion || 'classic');
             switchRulesTab(initTab);
             showModal('rules-modal');
@@ -1269,7 +1177,7 @@
         };
        function refreshMgmtUI() {
            if (!currentRoom) return;
-           ['classic', 'flip', 'nomercy', 'attack', 'flex', 'expansion'].forEach(v => $('mgmt-ver-' + v).classList.toggle('primary', currentRoom.version === v));
+           ['classic', 'flip', 'nomercy'].forEach(v => $('mgmt-ver-' + v).classList.toggle('primary', currentRoom.version === v));
             $('mgmt-qte-type').classList.toggle('primary', currentRoom.qteMode === 'type');
             $('mgmt-qte-button').classList.toggle('primary', currentRoom.qteMode === 'button');
             $('mgmt-version-hint').innerText = VERSION_HINTS[currentRoom.version] || '';
@@ -1391,18 +1299,15 @@
         }
 
         let selectedGameVersion = 'classic';
-        const VERSION_LABELS = { classic: '原版', flip: '翻转版', nomercy: '毫不留情', attack: '攻击版', flex: '灵活版', expansion: '扩展包' };
+        const VERSION_LABELS = { classic: '原版', flip: '翻转版', nomercy: '毫不留情' };
         const VERSION_HINTS = {
             classic: '经典 UNO：跳过 / 反转 / +2 / +4 / 万能牌。',
             flip: '翻转版：双面牌，打出 Flip 牌整局翻到深色面，行动牌更狠。',
-            nomercy: '毫不留情：加牌可叠加、手牌满 25 张淘汰、打 7 换手、打 0 全体传手。',
-            attack: '攻击版（Attack）：连发牌让下家随机摸 1–5 张并跳过，万能连发随机 2–6 张。',
-            flex: '灵活版（Flex）：灵活变色牌选色后，可把手里一张非万能牌永久改成该颜色。',
-            expansion: '扩展包：连发、灵活变色、诈唬、泡泡四种改版牌同场混战。'
+            nomercy: '毫不留情：加牌可叠加、手牌满 25 张淘汰、打 7 换手、打 0 全体传手。'
         };
         function setGameVersion(v) {
             selectedGameVersion = v;
-            ['classic', 'flip', 'nomercy', 'attack', 'flex', 'expansion'].forEach(x => $('ver-' + x).classList.toggle('primary', x === v));
+            ['classic', 'flip', 'nomercy'].forEach(x => $('ver-' + x).classList.toggle('primary', x === v));
             $('version-hint').innerText = VERSION_HINTS[v];
         }
 
@@ -1694,18 +1599,6 @@
                 case 'hands_reset':
                     window.__skipOppAnim = true;
                     break;
-                case 'choose_flex_card': {
-                    const flist = $('flex-card-list');
-                    flist.innerHTML = (data.cards || []).map(c =>
-                        `<div class="rules-card-item" style="--card-w:64px; --card-h:96px; cursor:pointer;" onclick="chooseFlexCard('${c.id}')">${getCardHTML(c)}<span>${cardDisplayName(c)}</span></div>`
-                    ).join('');
-                    $('flex-hint').innerText = '选择一张手牌，把它永久变成当前颜色（' + colorNameCN(data.color) + '）';
-                    showModal('flex-modal');
-                    break;
-                }
-                case 'flex_done':
-                    hideModal('flex-modal');
-                    break;
                 case 'choose_swap_target': {
                     const list = $('swap-target-list');
                     list.innerHTML = (data.targets || []).map(t =>
@@ -1878,7 +1771,6 @@
                             window.isTransitioningToResult = true;
                             hideModal('qte-modal');
                             hideModal('swap-modal');
-                            hideModal('flex-modal');
                             hideModal('color-picker-modal');
                             $('stack-banner').classList.remove('show');
 
@@ -2079,14 +1971,8 @@
                     guide.classList.remove('show');
                     if (currentRoom.state === 'ingame') {
                         const curName = currentPlayer ? currentPlayer.name : '';
-                        const pendingFlex = currentRoom.pendingFlex;
-                        const flexPlayer = pendingFlex ? currentRoom.players.find(p => p.id === pendingFlex.playerId) : null;
-                        const flexName = (flexPlayer && flexPlayer.name) || curName;
                         if (isMyTurn && !isSpectator) {
-                            if (pendingFlex) {
-                                guide.innerText = '请在弹出的窗口中选择要变色的牌，或点击「不改变颜色」';
-                                guide.classList.add('show');
-                            } else if (stack > 0) {
+                            if (stack > 0) {
                                 guide.innerText = `点击牌堆接下 ${stack} 张，或叠出更大的加牌`;
                                 guide.classList.add('show');
                             } else if (pendingDraw) {
@@ -2105,10 +1991,7 @@
                             }
                         } else {
                             // 非本人回合：对复杂过程给出持续状态提示（复用抽牌提示元素）
-                            if (pendingFlex) {
-                                guide.innerText = `${flexName} 正在选择要变色的牌`;
-                                guide.classList.add('show');
-                            } else if (stack > 0) {
+                            if (stack > 0) {
                                 guide.innerText = `${curName} 正面对叠加的 ${stack} 张罚牌`;
                                 guide.classList.add('show');
                             } else if (pendingDraw) {
@@ -2393,19 +2276,6 @@
             sendWS('swap_hands', { targetId: id });
             hideModal('swap-modal');
         }
-        function colorNameCN(c) {
-            const map = { red: '红', blue: '蓝', yellow: '黄', green: '绿', pink: '粉', teal: '青', orange: '橙', purple: '紫' };
-            return map[c] || c;
-        }
-        // 灵活版：选择要改色的手牌 / 跳过改色
-        function chooseFlexCard(cardId) {
-            sendWS('flex_recolor', { cardId });
-            hideModal('flex-modal');
-        }
-        function skipFlexRecolor() {
-            sendWS('flex_recolor', { cardId: null });
-            hideModal('flex-modal');
-        }
         // 点空白关闭换手弹窗：取消这次出 7（牌留在手里，仍是你的回合）
         function cancelSwapModal() {
             sendWS('cancel_seven');
@@ -2433,7 +2303,7 @@
 
         function revealQteModal(data) {
             // 关掉可能残留的其它弹窗，避免遮住 QTE 抢答窗
-            ['swap-modal', 'color-picker-modal', 'room-mgmt-modal', 'flex-modal'].forEach(id => hideModal(id));
+            ['swap-modal', 'color-picker-modal', 'room-mgmt-modal'].forEach(id => hideModal(id));
             const qteIsButton = data.qteMode === 'button';
             $('qte-word-display').innerText = data.qteWord ? `UNO-${data.qteWord}` : '';
             if (isSpectator) {

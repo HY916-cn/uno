@@ -166,39 +166,6 @@ function createNoMercyDeck() {
     return shuffle(deck);
 }
 
-// 攻击版 UNO Attack：经典牌库 + 连发牌（attack）+ 万能连发（wild-attack）
-function createAttackDeck() {
-    const deck = createClassicDeck();
-    for (const color of LIGHT_COLORS) {
-        deck.push({ id: generateId(), color, type: 'attack' });
-        deck.push({ id: generateId(), color, type: 'attack' });
-    }
-    for (let i = 0; i < 4; i++) deck.push({ id: generateId(), color: 'black', type: 'wild-attack' });
-    return shuffle(deck);
-}
-
-// 灵活版 UNO Flex：经典牌库 + 灵活变色牌（wild-flex）
-function createFlexDeck() {
-    const deck = createClassicDeck();
-    for (let i = 0; i < 6; i++) deck.push({ id: generateId(), color: 'black', type: 'wild-flex' });
-    return shuffle(deck);
-}
-
-// 扩展包：连发（Attack）+ 泡泡（Pop）+ 灵活变色（Flex）+ 诈唬（Liar's）混战
-function createExpansionDeck() {
-    const deck = createClassicDeck();
-    for (const color of LIGHT_COLORS) {
-        for (let i = 0; i < 2; i++) deck.push({ id: generateId(), color, type: 'attack' });
-        deck.push({ id: generateId(), color, type: 'pop' });
-    }
-    for (const type of ['wild-attack', 'wild-flex', 'wild-bluff']) {
-        for (let i = 0; i < 4; i++) deck.push({ id: generateId(), color: 'black', type });
-    }
-    return shuffle(deck);
-}
-
-const GAME_VERSIONS = ['classic', 'flip', 'nomercy', 'attack', 'flex', 'expansion'];
-
 // 翻转版 UNO Flip：112 张双面牌，每张牌带 light / dark 两面，color/type 为"当前面"
 function createFlipDeck() {
     const makeFaces = (colors, actions, wildTypes) => {
@@ -245,9 +212,6 @@ function createFlipDeck() {
 function createDeck(version) {
     if (version === 'flip') return createFlipDeck();
     if (version === 'nomercy') return createNoMercyDeck();
-    if (version === 'attack') return createAttackDeck();
-    if (version === 'flex') return createFlexDeck();
-    if (version === 'expansion') return createExpansionDeck();
     return createClassicDeck();
 }
 
@@ -281,7 +245,6 @@ function broadcastRoom(roomId) {
         drawStack: room.drawStack || 0,
         stackValue: room.stackValue || 0,
         pendingDraw: room.pendingDraw || null,
-        pendingFlex: room.pendingFlex || null,
         frozen: !!room.frozen,
         state: room.state,
         switchTargetIndex: room.switchTargetIndex,
@@ -558,25 +521,6 @@ function penalizeNext(room, amount) {
     checkEliminations(room);
 }
 
-// 扩展包/攻击版：给指定的一批玩家各罚抽指定张数（不涉及淘汰）
-function penalizePlayers(room, targets, amount, reason) {
-    targets.forEach(t => {
-        if (!t || t.eliminated) return;
-        const pen = drawCards(room, amount);
-        if (!pen.length) return;
-        t.hand.push(...pen);
-        if (!t.isBot && t.ws && t.ws.readyState === 1) {
-            t.ws.send(JSON.stringify({ type: 'draw_card_result', cards: pen, playerId: t.id }));
-        }
-        broadcastEvent(room.id, 'draw_card', { playerId: t.id, count: pen.length, isPenalty: true, simultaneous: pen.length > 1 });
-        log(room.id, 'INFO', `玩家(${t.name})被罚抽${pen.length}张${reason ? '（' + reason + '）' : ''}`);
-    });
-}
-function penalizeOthers(room, player, amount, reason) {
-    const targets = room.players.filter(p => !p.eliminated && p.id !== player.id);
-    penalizePlayers(room, targets, amount, reason);
-}
-
 // 选色轮盘 / 万能指定色抽：当前玩家逐张点牌堆摸牌，直到摸到指定颜色（万能牌 black 不算）为止；
 // 摸到后 pendingDraw.satisfied=true，等玩家点"跳过"结束其回合。AI 会自动一张张摸完并跳过。
 function resolveUntilDrawOne(room, player) {
@@ -803,7 +747,6 @@ function handleQTESubmit(room, player, word, clientTime) {
 }
 
 function endGame(room) {
-    room.pendingFlex = null;
     // 被淘汰者一律排在最后（手牌为0，不能因此判为赢家）
     room.results = [...room.players].sort((a, b) => {
         if (!!a.eliminated !== !!b.eliminated) return a.eliminated ? 1 : -1;
@@ -903,8 +846,7 @@ function pickAICard(room, bot, playableCards) {
     const nextPlayer = room.players[getNextTurn(room, 1)];
     const dangerMode = !!nextPlayer && nextPlayer.id !== bot.id && nextPlayer.hand.length <= 2;
     const ATTACK = new Set(['+2', '+4', 'draw-one', 'draw-five', 'skip', 'skip-all', 'reverse',
-        'wild-rev4', 'wild+6', 'wild+10', 'wild-roulette', 'wild+2', 'wild-drawcolor',
-        'attack', 'wild-attack', 'pop', 'wild-bluff']);
+        'wild-rev4', 'wild+6', 'wild+10', 'wild-roulette', 'wild+2', 'wild-drawcolor']);
 
     const rank = (c) => {
         if (dangerMode && ATTACK.has(c.type)) {
@@ -928,7 +870,6 @@ function executeAITurn(room, bot) {
     if (room.players[room.turnIndex].id !== bot.id) return;
     if (room.animating) return; // 上一次出牌的结算动画还没走完，避免被 urge 等重入触发二次判定
     if (room.pendingSwap) return; // 等待换手选择期间不出牌
-    if (room.pendingFlex) return; // 等待灵活变色选牌期间不出牌
 
     // 挂起"逐张摸牌直到指定色"：AI 摸到则跳过，否则摸一张（并自动续摸）
     if (room.pendingDraw) {
@@ -1060,48 +1001,6 @@ function applyCardEffect(room, card, player) {
         case '0':                             // 毫不留情 0 号全体传手
             if (room.version === 'nomercy') passAllHands(room);
             return { skip: 1 };
-        case 'attack': {                      // 攻击版/扩展包 连发：下家随机挨 1–5 张并跳过
-            const n = 1 + Math.floor(Math.random() * 5);
-            log(room.id, 'INFO', `连发触发：下家随机罚抽 ${n} 张`);
-            penalizeNext(room, n);
-            return { skip: 2 };
-        }
-        case 'wild-attack': {                 // 万能连发：选色 + 下家随机挨 2–6 张并跳过
-            const n = 2 + Math.floor(Math.random() * 5);
-            log(room.id, 'INFO', `万能连发触发：下家随机罚抽 ${n} 张`);
-            penalizeNext(room, n);
-            return { skip: 2 };
-        }
-        case 'pop':                           // Pop 版 泡泡：其他所有玩家各摸 1 张
-            penalizeOthers(room, player, 1, '泡泡');
-            return { skip: 1 };
-        case 'wild-bluff': {                  // Liar's 版 诈唬：手里没有声明颜色的对手各摸 2 张
-            const bluffColor = room.currentColor;
-            const victims = room.players.filter(p => !p.eliminated && p.id !== player.id && !p.hand.some(c => c.color === bluffColor));
-            log(room.id, 'INFO', `诈唬：${victims.length} 名没有 ${bluffColor} 的玩家各罚 2 张`);
-            if (victims.length) penalizePlayers(room, victims, 2, '诈唬');
-            return { skip: 1 };
-        }
-        case 'wild-flex': {                   // Flex 版 灵活变色：选色后可把手里一张非万能牌改成该颜色
-            const eligible = player.hand.filter(c => c.color !== 'black');
-            if (!eligible.length) return { skip: 1 };
-            if (player.isBot || room.isBigScreen) {
-                // AI 或大屏同机：自动把一张牌变为当前颜色（大屏无法单独弹选牌窗）
-                const pick = eligible.find(c => c.color !== room.currentColor) || eligible[0];
-                pick.color = room.currentColor;
-                log(room.id, 'INFO', `${player.isBot ? 'AI' : '大屏'}(${player.name})把一张牌变为 ${room.currentColor}`);
-                return { skip: 1 };
-            }
-            room.pendingFlex = { playerId: player.id };
-            if (player.ws && player.ws.readyState === 1) {
-                player.ws.send(JSON.stringify({
-                    type: 'choose_flex_card',
-                    color: room.currentColor,
-                    cards: eligible.map(c => ({ id: c.id, color: c.color, type: c.type }))
-                }));
-            }
-            return { await: true };
-        }
         default:
             return { skip: 1 };
     }
@@ -1109,7 +1008,6 @@ function applyCardEffect(room, card, player) {
 
 function playCardLogic(room, player, cardId, declaredColor, isCheat = false, sevenTarget = null) {
     if (room.animating || room.frozen) return; // 结算动画 / 淘汰冻结期间禁止出牌
-    if (room.pendingFlex) return;              // 等待灵活变色选牌
     if (room.pending7 && !sevenTarget) return; // 正在等待出7选目标：拦截其它出牌，仅放行确定目标后的补出
     const cardIndex = player.hand.findIndex(c => c.id === cardId);
     if (cardIndex === -1) return;
@@ -1284,12 +1182,6 @@ function handleDisconnect(ws) {
         player.fromDisconnect = true; // 标记为掉线顶替产生的AI（不可被同名玩家中途顶替）
         // 若该玩家正卡在"出7选目标"，清掉挂起状态，交给AI接管后正常出牌
         if (room.pending7 && room.pending7.playerId === player.id) room.pending7 = null;
-        // 若该玩家正卡在"灵活变色选牌"，清掉挂起并跳过其回合
-        if (room.pendingFlex && room.pendingFlex.playerId === player.id) {
-            room.pendingFlex = null;
-            broadcastEvent(room.id, 'flex_done', {});
-            if (room.turnIndex === playerIndex) advanceTurn(room, 1);
-        }
         if (room.players.every(p => p.isBot)) {
             log(room.id, 'INFO', '房间内全为AI，自动销毁');
             if (room.aiTimer) clearTimeout(room.aiTimer);
@@ -1386,14 +1278,7 @@ wss.on('connection', (ws, req) => {
                 ws.send(JSON.stringify({ type: 'pong', serverTime: Date.now() }));
                 return;
             }
-
-            // 灵活变色选牌挂起期间：仅放行选牌、聊天、离开/回大厅，以及不改变牌局状态的催促与观战切换；其余操作（摸牌/出牌/跳过等）一律屏蔽
-            if (clientData.roomId && data.type !== 'flex_recolor' && data.type !== 'chat' && data.type !== 'leave_room' && data.type !== 'return_lobby'
-                && data.type !== 'urge' && data.type !== 'change_spectator_target') {
-                const _pfRoom = rooms.get(clientData.roomId);
-                if (_pfRoom && _pfRoom.pendingFlex && _pfRoom.state === 'ingame') return;
-            }
-
+            
             if (data.type === 'get_public_rooms') {
                 const publicRooms = [];
                 for (const [roomId, room] of rooms.entries()) {
@@ -1423,7 +1308,7 @@ wss.on('connection', (ws, req) => {
                 }
 
                 const qteMode = (data.qteMode === 'button' && !isBigScreen) ? 'button' : 'type';
-                const version = GAME_VERSIONS.includes(data.version) ? data.version : 'classic';
+                const version = ['classic', 'flip', 'nomercy'].includes(data.version) ? data.version : 'classic';
 
                 let playerName = (data.name || '神秘玩家').trim().substring(0, 15);
                 if (!playerName) playerName = '神秘玩家';
@@ -1661,7 +1546,7 @@ wss.on('connection', (ws, req) => {
                 const host = room.players.find(p => p.id === clientData.id);
                 if (!host || !host.isHost) { sendError(ws, '只有房主可以修改房间设置'); return; }
                 if (data.qteMode === 'type' || data.qteMode === 'button') room.qteMode = data.qteMode;
-                if (GAME_VERSIONS.includes(data.version)) room.version = data.version;
+                if (['classic', 'flip', 'nomercy'].includes(data.version)) room.version = data.version;
                 log(room.id, 'INFO', `房主修改房间设置 -> 版本:${room.version} 抢答:${room.qteMode}`);
                 broadcastRoom(room.id);
             }
@@ -1697,7 +1582,6 @@ wss.on('connection', (ws, req) => {
                 room.pendingSwap = null;
                 room.pendingDraw = null;
                 room.pending7 = null;
-                room.pendingFlex = null;
                 room.sevenSwapTarget = null;
                 room.frozen = false;
                 if (room.freezeTimer) { clearTimeout(room.freezeTimer); room.freezeTimer = null; }
@@ -1742,24 +1626,6 @@ wss.on('connection', (ws, req) => {
                 setTimeout(() => {
                     checkAITurn(room);
                 }, 900);
-            }
-            else if (data.type === 'flex_recolor') {
-                // 灵活变色：选择一张非万能手牌改成当前颜色（cardId=null 表示跳过）
-                const room = rooms.get(clientData.roomId);
-                if (!room || room.state !== 'ingame' || room.frozen) return;
-                if (!room.pendingFlex || room.pendingFlex.playerId !== clientData.id) return;
-                const player = room.players.find(p => p.id === clientData.id);
-                if (!player) { room.pendingFlex = null; return; }
-                if (data.cardId) {
-                    const c = player.hand.find(x => x.id === data.cardId && x.color !== 'black');
-                    if (!c) { sendError(ws, '请选择一张非万能手牌'); return; }
-                    c.color = room.currentColor;
-                    log(room.id, 'INFO', `玩家(${player.name})把一张牌变为 ${room.currentColor}`);
-                }
-                room.pendingFlex = null;
-                broadcastEvent(room.id, 'flex_done', {});
-                broadcastRoom(room.id);
-                advanceTurn(room, 1);
             }
             else if (data.type === 'play_card') {
                 if (typeof data.cardId !== 'string' || data.cardId.length > 20 || typeof data.declaredColor !== 'string') return;
